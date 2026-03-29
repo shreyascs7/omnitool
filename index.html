@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniTool | Professional Web Utilities</title>
+    
+    <!-- External Dependencies -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    
+    <!-- Styles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ░░ NAVBAR ░░ -->
+    <nav class="navbar">
+        <div class="logo" id="go-home">
+            <span class="logo-icon">🛠️</span>
+            <span class="logo-text">OmniTool</span>
+        </div>
+        <ul class="nav-links">
+            <li><button data-tool="url">URL Shortener</button></li>
+            <li><button data-tool="image">Image Converter</button></li>
+            <li><button data-tool="pdf">PDF Tools</button></li>
+            <li><button data-tool="qr">QR Generator</button></li>
+            <li><button data-tool="text">Text Tools</button></li>
+        </ul>
+    </nav>
+
+    <!-- ░░ DASHBOARD (HOME) ░░ -->
+    <div id="dashboard" class="page active">
+        <div class="hero">
+            <h1>Professional tools,<br>all in one place.</h1>
+            <p>Lightning-fast browser utilities — no uploads, no servers, just results.</p>
+            <div class="badge-row">
+                <span class="badge">🔗 URL Shortener</span>
+                <span class="badge green">🖼️ Image Tools</span>
+                <span class="badge red">📄 PDF Compressor</span>
+                <span class="badge purple">🔳 QR Generator</span>
+                <span class="badge gray">✍️ Text Utils</span>
+            </div>
+        </div>
+        <div class="tool-grid">
+            <div class="tool-card" style="--card-color:#2563eb;--card-bg-light:#eff6ff;" data-tool="url">
+                <div class="card-icon">🔗</div>
+                <h3>URL Shortener</h3>
+                <p>Create clean, shareable short links in one click.</p>
+                <span class="card-arrow">→</span>
+            </div>
+            <div class="tool-card" style="--card-color:#10b981;--card-bg-light:#ecfdf5;" data-tool="image">
+                <div class="card-icon">🖼️</div>
+                <h3>Image Converter</h3>
+                <p>Convert between JPG, PNG, and WebP instantly.</p>
+                <span class="card-arrow">→</span>
+            </div>
+            <div class="tool-card" style="--card-color:#059669;--card-bg-light:#d1fae5;" data-tool="image-reducer">
+                <div class="card-icon">📉</div>
+                <h3>Image Size Reducer</h3>
+                <p>Compress images while preserving visual quality.</p>
+                <span class="card-arrow">→</span>
+            </div>
+            <div class="tool-card" style="--card-color:#e11d48;--card-bg-light:#fff1f2;" data-tool="pdf">
+                <div class="card-icon">📄</div>
+                <h3>PDF Compressor</h3>
+                <p>Shrink PDF file size for faster sharing.</p>
+                <span class="card-arrow">→</span>
+            </div>
+            <div class="tool-card" style="--card-color:#7c3aed;--card-bg-light:#f5f3ff;" data-tool="qr">
+                <div class="card-icon">🔳</div>
+                <h3>QR Code Generator</h3>
+                <p>Generate QR codes for any URL or text.</p>
+                <span class="card-arrow">→</span>
+            </div>
+            <div class="tool-card" style="--card-color:#475569;--card-bg-light:#f1f5f9;" data-tool="text">
+                <div class="card-icon">✍️</div>
+                <h3>Text Utilities</h3>
+                <p>Case converter, word count, and more.</p>
+                <span class="card-arrow">→</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ░░ DYNAMIC TOOL VIEW ░░ -->
+    <div id="tool-view" class="view">
+        <button id="back-btn" class="back-btn">← Back to Dashboard</button>
+        <div id="tool-content">
+            <!-- Tool content will be rendered here by JavaScript -->
+        </div>
+    </div>
+
+    <footer>
+        <p>🛠️ OmniTool &mdash; Professional browser utilities &copy; 2026</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="tools/url-shortener.js"></script>
+    <script src="tools/image-processor.js"></script>
+    <script src="tools/pdf-handler.js"></script>
+    <script src="tools/qr-generator.js"></script>
+    <script src="tools/text-tools.js"></script>
+    <script src="main.js"></script>
+
+</body>
+</html>

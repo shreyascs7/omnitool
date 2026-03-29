@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test URL Shorteners</title>
+</head>
+<body>
+    <script>
+        async function test() {
+            const longUrl = 'https://www.google.com';
+            console.log('Testing GoTiny...');
+            try {
+                const r = await fetch('https://gotiny.cc/api', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ input: longUrl })
+                });
+                const d = await r.json();
+                console.log('GoTiny:', d);
+            } catch (e) { console.error('GoTiny failed:', e); }
+
+            console.log('Testing 1pt...');
+            try {
+                const r = await fetch('https://api.1pt.co/addURL?url=' + encodeURIComponent(longUrl));
+                const d = await r.json();
+                console.log('1pt:', d);
+            } catch (e) { console.error('1pt failed:', e); }
+
+            console.log('Testing is.gd via AllOrigins...');
+            try {
+                const r = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent('https://is.gd/create.php?format=simple&url=' + encodeURIComponent(longUrl))}`);
+                const d = await r.json();
+                console.log('AllOrigins contents:', d.contents);
+            } catch (e) { console.error('AllOrigins failed:', e); }
+        }
+        test();
+    </script>
+</body>
+</html>
