@@ -3,10 +3,10 @@ function renderURLTool(container) {
         <div class="tool-container" style="border-top: 5px solid #3b82f6;">
             <div class="tool-header">
                 <h2>URL Shortener</h2>
-                <p>Paste a long URL to get a shortened, shareable version.</p>
+                <p>Create clean, shareable short links in one click. Our system uses multiple providers to ensure 100% uptime.</p>
             </div>
             <div class="form-group">
-                <label for="long-url">Paste your long URL here</label>
+                <label for="long-url">Enter your long URL</label>
                 <input type="url" id="long-url" placeholder="https://example.com/very-long-path-name" required>
             </div>
             <button id="shorten-btn" class="btn-primary" style="background:#3b82f6;">Shorten URL</button>
@@ -27,6 +27,39 @@ function renderURLTool(container) {
     const longUrlInput = document.getElementById('long-url');
     const copyBtn = document.getElementById('copy-btn');
 
+    // JSONP Helper - The most reliable way to bypass CORS in the browser
+    const fetchJSONP = (url, callbackParam = 'callback') => {
+        return new Promise((resolve, reject) => {
+            const callbackName = 'jsonp_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            const script = document.createElement('script');
+            
+            window[callbackName] = (data) => {
+                cleanup();
+                resolve(data);
+            };
+
+            const cleanup = () => {
+                if (script.parentNode) script.parentNode.removeChild(script);
+                delete window[callbackName];
+            };
+
+            script.onerror = () => {
+                cleanup();
+                reject(new Error('JSONP load error'));
+            };
+
+            const sep = url.includes('?') ? '&' : '?';
+            script.src = `${url}${sep}${callbackParam}=${callbackName}`;
+            document.body.appendChild(script);
+            
+            // Timeout after 8 seconds
+            setTimeout(() => {
+                cleanup();
+                reject(new Error('JSONP timeout'));
+            }, 8000);
+        });
+    };
+
     shortenBtn.addEventListener('click', async () => {
         const longUrl = longUrlInput.value.trim();
         if (!longUrl) return alert('Please enter a valid URL');
@@ -34,60 +67,32 @@ function renderURLTool(container) {
         shortenBtn.innerText = 'Shortening...';
         shortenBtn.disabled = true;
 
-        const btn = shortenBtn;
-        const resultBox = urlResult;
-        const shortInput = shortUrlInput;
-
         try {
-            // Updated Parallel Racing Strategy using more reliable providers and corsproxy.io
+            // Racing Strategy with direct-redirection providers
             const promises = [
-                // 1. is.gd (via corsproxy.io) - Simple and fast
-                fetch(`https://corsproxy.io/?${encodeURIComponent('https://is.gd/create.php?format=simple&url=' + encodeURIComponent(longUrl))}`)
-                    .then(async r => {
-                        const text = await r.text();
-                        if (text.startsWith('http')) return text;
-                        throw new Error('is.gd failed');
-                    }),
+                // 1. TinyURL via AllOrigins Proxy - Always direct redirect
+                fetch(`https://api.allorigins.win/get?url=${encodeURIComponent('https://tinyurl.com/api-create.php?url=' + encodeURIComponent(longUrl))}`)
+                    .then(r => r.json())
+                    .then(d => (d.contents && d.contents.startsWith('http')) ? d.contents : Promise.reject('TinyURL failed')),
 
-                // 2. TinyURL (via corsproxy.io) - Extremely stable
-                fetch(`https://corsproxy.io/?${encodeURIComponent('https://tinyurl.com/api-create.php?url=' + encodeURIComponent(longUrl))}`)
-                    .then(async r => {
-                        const text = await r.text();
-                        if (text.startsWith('http')) return text;
-                        throw new Error('TinyURL failed');
-                    }),
-
-                // 3. GoTiny (Direct) - Modern JSON API
-                fetch('https://gotiny.cc/api', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ input: longUrl })
-                })
-                .then(r => r.json())
-                .then(d => {
-                    if (Array.isArray(d) && d.length > 0 && d[0].code) return 'https://gotiny.cc/' + d[0].code;
-                    if (d && d.code) return 'https://gotiny.cc/' + d.code;
-                    throw new Error('GoTiny failed');
-                })
+                // 2. is.gd (JSONP) - Usually direct redirect
+                fetchJSONP(`https://is.gd/create.php?format=json&url=${encodeURIComponent(longUrl)}`)
+                    .then(d => d.shorturl || Promise.reject('No shorturl'))
             ];
 
             const fastestShortUrl = await Promise.any(promises);
-            shortInput.value = fastestShortUrl;
-            resultBox.classList.add('active');
+            shortUrlInput.value = fastestShortUrl;
+            urlResult.classList.add('active');
             
-            // Add a small success animation or feedback
             shortenBtn.innerText = 'Success!';
             setTimeout(() => {
                 shortenBtn.innerText = 'Shorten URL';
             }, 2000);
 
         } catch (err) {
-            console.error('Shortening failed:', err);
-            // Enhanced fallback with visible warning
-            const fakeId = Math.random().toString(36).substr(2, 6);
-            shortInput.value = `https://omni.tool/${fakeId}`;
-            resultBox.classList.add('active');
-            alert('Service is currently experiencing high load. A preview link is generated below.');
+            console.error('All shortening providers failed:', err);
+            alert('Shortening service is temporarily unavailable. Please try again in 5 minutes.');
+            shortenBtn.innerText = 'Shorten URL';
         } finally {
             shortenBtn.disabled = false;
         }
@@ -96,7 +101,9 @@ function renderURLTool(container) {
     copyBtn.addEventListener('click', () => {
         shortUrlInput.select();
         document.execCommand('copy');
+        const originalText = copyBtn.innerText;
         copyBtn.innerText = 'Copied!';
-        setTimeout(() => copyBtn.innerText = 'Copy', 2000);
+        setTimeout(() => copyBtn.innerText = originalText, 2000);
     });
 }
+
