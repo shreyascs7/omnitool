@@ -333,11 +333,41 @@ footer {
 
 /* ─── RESPONSIVE ─────────────────────────── */
 @media (max-width: 768px) {
-    .navbar { padding: 0 1rem; height: 56px; }
+    .navbar { 
+        padding: 10px 1rem; 
+        height: auto; 
+        min-height: 56px; 
+        flex-direction: column;
+        gap: 12px;
+    }
+    .logo { margin-bottom: 2px; }
     .logo-text { display: none; }
+    .nav-links { 
+        flex-wrap: wrap; 
+        justify-content: center; 
+        width: 100%;
+    }
     .nav-links button { padding: 6px 10px; font-size: 0.75rem; }
-    .page, .view { padding: 1.5rem 1rem 3rem; }
+    
+    .page, .view { padding: 1.5rem 1rem 3rem; width: 100%; overflow-x: hidden; }
+    .hero { padding: 2rem 0.5rem; }
     .hero h1 { font-size: 1.95rem; }
+    
     .tool-grid { grid-template-columns: 1fr; gap: 1rem; }
+    
+    .tool-header, .tool-shell-header { padding: 1.2rem; flex-direction: column; text-align: center; }
+    .tool-shell-body, .tool-container-body { padding: 1.2rem; }
+
+    /* Stack result items vertically on mobile */
+    .copy-group { flex-direction: column; }
+    .copy-group input { width: 100%; margin-bottom: 10px; }
+    
     .btn-primary, .btn-blue, .btn-green, .btn-red, .btn-purple, .btn-secondary, .btn-outline { width: 100%; }
+}
+
+@media (max-width: 480px) {
+    .page, .view { padding: 1rem 0.75rem 2rem; }
+    .hero h1 { font-size: 1.6rem; }
+    .hero p { font-size: 0.9rem; }
+    .badge { font-size: 0.7rem; padding: 3px 10px; }
 }
